@@ -214,9 +214,10 @@ resource "tfe_workspace" "network_baseline_vcs" {
   dynamic "vcs_repo" {
     for_each = var.vcs_identifier == null ? [] : [1]
     content {
-      identifier     = var.vcs_identifier
-      branch         = var.vcs_branch
-      oauth_token_id = var.oauth_token_id
+      identifier                 = var.vcs_identifier
+      branch                     = var.vcs_branch
+      oauth_token_id             = var.github_app_installation_id == null ? var.oauth_token_id : null
+      github_app_installation_id = var.github_app_installation_id
     }
   }
 }
@@ -242,9 +243,10 @@ resource "tfe_workspace" "noc_app_vcs" {
   dynamic "vcs_repo" {
     for_each = var.vcs_identifier == null ? [] : [1]
     content {
-      identifier     = var.vcs_identifier
-      branch         = var.vcs_branch
-      oauth_token_id = var.oauth_token_id
+      identifier                 = var.vcs_identifier
+      branch                     = var.vcs_branch
+      oauth_token_id             = var.github_app_installation_id == null ? var.oauth_token_id : null
+      github_app_installation_id = var.github_app_installation_id
     }
   }
 }
@@ -294,9 +296,10 @@ resource "tfe_workspace" "hybrid_agent_vcs" {
   dynamic "vcs_repo" {
     for_each = var.vcs_identifier == null ? [] : [1]
     content {
-      identifier     = var.vcs_identifier
-      branch         = var.vcs_branch
-      oauth_token_id = var.oauth_token_id
+      identifier                 = var.vcs_identifier
+      branch                     = var.vcs_branch
+      oauth_token_id             = var.github_app_installation_id == null ? var.oauth_token_id : null
+      github_app_installation_id = var.github_app_installation_id
     }
   }
 }

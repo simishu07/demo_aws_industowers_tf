@@ -1,7 +1,8 @@
-organization          = "simrssin-tf-org"
-aws_region            = "ap-south-1"
-vcs_identifier        = "simishu07/demo_aws_industowers_tf"
-vcs_branch            = "main"
-oauth_token_id        = "ot-GTEv7cAhxvtQeKBv"
-enable_oidc_roles     = true
-create_teams_and_rbac = true
+organization               = "simrssin-tf-org"
+aws_region                 = "ap-south-1"
+vcs_identifier             = "simishu07/demo_aws_industowers_tf"
+vcs_branch                 = "main"
+oauth_token_id             = "ot-GTEv7cAhxvtQeKBv"
+github_app_installation_id = null
+enable_oidc_roles          = true
+create_teams_and_rbac      = true

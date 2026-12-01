@@ -24,8 +24,14 @@ variable "vcs_branch" {
 
 variable "oauth_token_id" {
   type        = string
-  description = "HCP Terraform OAuth token ID for GitHub (pre-populated for simrssin-tf-org)."
+  description = "HCP Terraform OAuth token ID for GitHub OAuth (e.g. ot-GTEv7cAhxvtQeKBv). Mutually exclusive with github_app_installation_id."
   default     = "ot-GTEv7cAhxvtQeKBv"
+}
+
+variable "github_app_installation_id" {
+  type        = string
+  description = "HCP Terraform GitHub App Installation ID (e.g. ghain-k9Jzho7Pxroqek8o). Set this and set oauth_token_id = null to use the GitHub App."
+  default     = null
 }
 
 variable "enable_oidc_roles" {
