@@ -30,6 +30,8 @@ echo "Main repo ready: https://github.com/$GH_USER/$MAIN_REPO"
 if [[ "${PUBLISH_REGISTRY_MODULE:-false}" == "true" ]]; then
   TMP_MOD="$(mktemp -d)"
   cp -R "$DEMO_ROOT/modules/terraform-aws-indus-vm/." "$TMP_MOD/"
+  rm -rf "$TMP_MOD/.terraform" "$TMP_MOD/.terraform.lock.hcl"
+  cp "$DEMO_ROOT/.gitignore" "$TMP_MOD/.gitignore"
   cd "$TMP_MOD"
   git init -b main
   git add -A
@@ -42,14 +44,14 @@ if [[ "${PUBLISH_REGISTRY_MODULE:-false}" == "true" ]]; then
     git remote add origin "git@github.com:$GH_USER/$MOD_REPO.git"
     git push -f -u origin main
   fi
-  git push origin v1.0.0
+  git push -f origin v1.0.0
 
   # Create v1.1.0 tag for deprecation/upgrade demo in Act 2
   printf "\n# v1.1.0: Hardened metadata & continuous validation\n" >> README.md
   git add README.md
   git commit -m "chore: release v1.1.0"
   git tag v1.1.0
-  git push origin main v1.1.0
+  git push -f origin main v1.1.0
   rm -rf "$TMP_MOD"
   echo "Registry module repo ready with v1.0.0 & v1.1.0: https://github.com/$GH_USER/$MOD_REPO"
 fi
