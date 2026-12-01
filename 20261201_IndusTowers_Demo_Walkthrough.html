@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IndusTowers × HCP Terraform Premium — Live Demo Walkthrough & Cockpit</title>
+<style>
+:root{--tf:#7B42BC;--tf2:#5C2D91;--ink:#1f2328;--mut:#57606a;--line:#d0d7de;--bg:#f6f8fa;--card:#fff;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","IBM Plex Sans",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#1e1233,#5C2D91 70%,#7B42BC);color:#fff;padding:24px 32px 18px}
+header h1{margin:0 0 4px;font-size:22px}
+header .sub{opacity:.9;max-width:980px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:2px 10px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.16);color:#fff}
+nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:8px 32px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;align-items:center}
+nav a{color:var(--tf2);text-decoration:none;font-weight:500}nav a:hover{text-decoration:underline}
+.prog{margin-left:auto;font-size:12px;color:var(--mut);font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:16px 22px 80px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:16px 0;scroll-margin-top:52px}
+h2{margin:0 0 10px;font-size:18px;color:var(--tf2)}
+h3{font-size:15px;margin:14px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#f4effb}
+tr:nth-child(even) td{background:#fbfbfc}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.cmd-wrap{position:relative;margin:6px 0}
+pre{background:#161b22;color:#e6edf3;border-radius:8px;padding:10px 70px 10px 12px;overflow:auto;line-height:1.45;margin:0}
+.copy-btn{position:absolute;top:6px;right:8px;background:#30363d;color:#fff;border:1px solid #484f58;border-radius:6px;padding:3px 9px;font-size:11px;cursor:pointer}
+.copy-btn:hover{background:var(--tf)}
+.b{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.f-cli{background:#ddf4ff;color:#0550ae}
+.f-vcs{background:#dafbe1;color:#116329}
+.f-agt{background:#fff8c5;color:#7d4e00}
+.f-stk{background:#fbefff;color:#6e2c9e}
+.p-hard{background:#ffebe9;color:#a40e26}
+.p-soft{background:#fff8c5;color:#7d4e00}
+.p-adv{background:#ddf4ff;color:#0550ae}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fafbfc;margin:8px 0 12px}
+.tog{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font-size:12px;cursor:pointer}
+.tog.on{background:var(--tf);color:#fff;border-color:var(--tf)}
+input[type=search]{border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:13px;min-width:240px}
+.act{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#fff;overflow:hidden}
+.act-h{display:flex;gap:12px;align-items:center;padding:11px 14px;cursor:pointer;background:#fcfbfe}
+.act-h:hover{background:#f5effc}
+.act-n{flex:0 0 34px;height:34px;border-radius:8px;background:var(--tf);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.act-t{flex:1}
+.act-t b{font-size:15px}
+.act-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.act-b{display:none;padding:12px 16px 14px 60px;border-top:1px solid var(--line)}
+.act.open .act-b{display:block}
+.aha{background:#effaf1;border-left:4px solid var(--ok);padding:7px 11px;border-radius:0 6px 6px 0;margin:8px 0}
+.callout{background:#f8f4fd;border-left:4px solid var(--tf);padding:8px 12px;border-radius:0 6px 6px 0;margin:8px 0}
+.callout.warn{background:#fff8e6;border-color:#d4a72c}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:13px}
+.chk input{margin-top:3px;cursor:pointer}
+svg.diag{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>IndusTowers × HCP Terraform Premium — Live Demo Walkthrough</h1>
+  <div class="sub">Interactive presenter cockpit for <code>demo_aws_industowers_tf</code>. Covers both <b>CLI-Driven</b> and <b>VCS-Driven (GitHub)</b> flows across all 9 Acts on AWS (<code>ap-south-1</code> / <code>ap-southeast-1</code>), mapped to IndusTowers' multi-cloud &amp; on-prem narrative.</div>
+  <div class="chips">
+    <span class="chip">Org: simrssin-tf-org (Premium)</span>
+    <span class="chip">GitHub: simishu07/demo_aws_industowers_tf</span>
+    <span class="chip">AWS Account: 221082216446</span>
+    <span class="chip">Auth: Doormat VarSet + OIDC Dynamic Creds</span>
+  </div>
+</header>
+<nav>
+  <a href="#arch">Architecture</a>
+  <a href="#setup">Pre-Demo Setup</a>
+  <a href="#matrix">Workspace Matrix</a>
+  <a href="#acts">9-Act Script</a>
+  <a href="#policies">Policies P1–P8</a>
+  <a href="#cleanup">Teardown</a>
+  <span class="prog" id="progLabel">Rehearsal: 0/0 done</span>
+</nav>
+
+<main>
+<section id="arch">
+  <h2>1. Live Demo Topology (CLI-Driven + VCS-Driven + Agent + Stacks)</h2>
+  <svg class="diag" viewBox="0 0 1120 340" role="img" aria-label="Demo Topology">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5C2D91"/></marker>
+      <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1a7f37"/></marker>
+    </defs>
+    <g font-size="12">
+      <rect x="12" y="24" width="220" height="78" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="24" y="48" font-weight="700" fill="#0550ae">CLI-Driven Flows</text>
+      <text x="24" y="68">00-cli-primer (Act 0)</text>
+      <text x="24" y="84">03-ephemeral (Act 6) · 05-oidc (Act 3)</text>
+
+      <rect x="12" y="130" width="220" height="84" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="24" y="154" font-weight="700" fill="#116329">VCS-Driven (GitHub)</text>
+      <text x="24" y="174">01-network-baseline · 02-noc-app</text>
+      <text x="24" y="190">04-hybrid-agent · stacks/noc-app</text>
+      <text x="24" y="206" font-size="11" fill="#57606a">PR speculative plans + Registry tags</text>
+
+      <rect x="12" y="240" width="220" height="72" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="24" y="264" font-weight="700" fill="#7d4e00">Self-Hosted Agent (Act 4)</text>
+      <text x="24" y="284">hashicorp/tfc-agent (Docker)</text>
+      <text x="24" y="300" font-size="11" fill="#57606a">Outbound HTTPS 443 · 0 inbound ports</text>
+
+      <rect x="300" y="20" width="490" height="296" rx="12" fill="#f8f4fd" stroke="#7B42BC" stroke-width="1.8"/>
+      <text x="320" y="46" font-size="14" font-weight="700" fill="#5C2D91">HCP Terraform Premium · simrssin-tf-org</text>
+
+      <rect x="320" y="62" width="215" height="92" rx="6" fill="#fff" stroke="#b392dd"/>
+      <text x="330" y="82" font-weight="700">4 Projects &amp; RBAC</text>
+      <text x="330" y="100" font-size="11">• indus-platform-core</text>
+      <text x="330" y="116" font-size="11">• indus-noc-apps</text>
+      <text x="330" y="132" font-size="11">• indus-energy-analytics</text>
+      <text x="330" y="148" font-size="11">• indus-sandbox-selfservice</text>
+
+      <rect x="550" y="62" width="220" height="92" rx="6" fill="#fff" stroke="#b392dd"/>
+      <text x="560" y="82" font-weight="700">Credentials &amp; Registry</text>
+      <text x="560" y="100" font-size="11">• Doormat-AWS-Credentials (VarSet)</text>
+      <text x="560" y="116" font-size="11">• OIDC Plan/Apply Roles (Act 3)</text>
+      <text x="560" y="132" font-size="11">• Private Registry + No-Code</text>
+      <text x="560" y="148" font-size="11">• terraform test + Revocation</text>
+
+      <rect x="320" y="170" width="450" height="62" rx="6" fill="#fff" stroke="#7B42BC"/>
+      <text x="330" y="193" font-weight="700">Run Pipeline: Plan → Cost Estimate → tfpolicy (P1,P2,P3,P5) → Sentinel (P4,P6,P7) → Apply</text>
+      <text x="330" y="213" font-size="11" fill="#57606a">Delegated Policy Overrides (indus-secops-approvers) · Run Triggers · Project-Scoped State Sharing</text>
+
+      <rect x="320" y="246" width="450" height="54" rx="6" fill="#fff" stroke="#b392dd"/>
+      <text x="330" y="268" font-weight="700">Day-2 &amp; Scale: Drift Detection · Continuous Validation (check) · Explorer · Stacks · Audit Trail</text>
+      <text x="330" y="286" font-size="11" fill="#57606a">72h Ephemeral Auto-Destroy on Dev · 180-day CERT-In SIEM Audit Poller</text>
+
+      <rect x="860" y="34" width="245" height="122" rx="8" fill="#fff" stroke="#ff9900" stroke-width="1.6"/>
+      <text x="874" y="58" font-weight="700">AWS Primary (ap-south-1)</text>
+      <text x="874" y="78" font-size="11.5">• Shared VPC + Private Subnets</text>
+      <text x="874" y="96" font-size="11.5">• Airtel NOC &amp; Vi Energy EC2s</text>
+      <text x="874" y="114" font-size="11.5">• IMDSv2 + Encrypted gp3</text>
+      <text x="874" y="132" font-size="11.5">• Drift &amp; Search/Import Targets</text>
+
+      <rect x="860" y="182" width="245" height="122" rx="8" fill="#fff" stroke="#8c959f"/>
+      <text x="874" y="206" font-weight="700">AWS DR + Multi-Cloud Story</text>
+      <text x="874" y="226" font-size="11.5">• Stacks DR: ap-southeast-1</text>
+      <text x="874" y="244" font-size="11.5">• Talk Track: Azure › OCI › GCP</text>
+      <text x="874" y="262" font-size="11.5">• On-Prem: VMware + RHOCP</text>
+      <text x="874" y="280" font-size="11.5">• Same Request Contract Module</text>
+
+      <g stroke="#5C2D91" stroke-width="2" marker-end="url(#arr)">
+        <line x1="232" y1="62" x2="298" y2="90"/>
+        <line x1="232" y1="172" x2="298" y2="172"/>
+        <line x1="790" y1="115" x2="858" y2="95"/>
+        <line x1="790" y1="225" x2="858" y2="235"/>
+      </g>
+      <line x1="232" y1="276" x2="298" y2="276" stroke="#1a7f37" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrG)"/>
+    </g>
+  </svg>
+</section>
+
+<section id="setup">
+  <h2>2. Pre-Demo Setup Checklist</h2>
+  <div class="callout warn"><b>AWS Credentials Variable Set Check:</b> Your org uses the global <code>Doormat-AWS-Credentials</code> Variable Set. Always run Step 1 first to confirm the Doormat session has not expired before starting the demo!</div>
+  <div id="setupList"></div>
+  <div class="grid2">
+    <div>
+      <h3>Step 1: Verify Prereqs &amp; Doormat Expiry</h3>
+      <div class="cmd-wrap"><pre>cd demo_aws_industowers_tf
+./scripts/01-verify-prereqs.sh</pre><button class="copy-btn">Copy</button></div>
+      <h3>Step 2: Push Repo &amp; Module Tags to GitHub</h3>
+      <div class="cmd-wrap"><pre>PUBLISH_REGISTRY_MODULE=true ./scripts/02-publish-github.sh</pre><button class="copy-btn">Copy</button></div>
+    </div>
+    <div>
+      <h3>Step 3: Bootstrap HCP-TF &amp; AWS OIDC</h3>
+      <div class="cmd-wrap"><pre>cd bootstrap
+cp terraform.tfvars.example terraform.tfvars
+terraform init -input=false &amp;&amp; terraform apply -auto-approve</pre><button class="copy-btn">Copy</button></div>
+      <h3>Step 4: Launch Self-Hosted Agent (Act 4)</h3>
+      <div class="cmd-wrap"><pre>cd ../agents
+printf "TFC_AGENT_TOKEN=%s\n" "$(cd ../bootstrap &amp;&amp; terraform output -raw agent_token)" &gt; .env
+docker compose up -d</pre><button class="copy-btn">Copy</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="matrix">
+  <h2>3. Workspace &amp; Flow Matrix</h2>
+  <div class="controls">
+    <input type="search" id="wsSearch" placeholder="Filter workspaces, acts, features...">
+    <button class="tog on" data-f="all">All Flows</button>
+    <button class="tog" data-f="CLI">CLI-Driven</button>
+    <button class="tog" data-f="VCS">VCS-Driven</button>
+    <button class="tog" data-f="Agent">Agent</button>
+    <button class="tog" data-f="Stack">Stacks</button>
+  </div>
+  <table id="wsTable">
+    <thead><tr><th>Act</th><th>Workspace / Stack</th><th>Flow</th><th>Project</th><th>Auth</th><th>Highlights</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section id="acts">
+  <h2>4. 9-Act Live Walkthrough</h2>
+  <div class="controls">
+    <button class="tog" id="expandAllActs">Expand All Acts</button>
+  </div>
+  <div id="actsContainer"></div>
+</section>
+
+<section id="policies">
+  <h2>5. Guardrails Catalog (P1–P8) &amp; Failing Request R7</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Policy</th><th>Engine</th><th>Level</th><th>Rule Summary</th><th>How to Trigger Failure</th></tr></thead>
+    <tbody>
+      <tr><td><b>P1</b></td><td>india-regions-only</td><td>Terraform Policy (HCL)</td><td><span class="b p-hard">mandatory</span></td><td>Resources must have Region in <code>ap-south-1</code> or <code>ap-south-2</code>.</td><td>Set <code>region = "us-east-1"</code></td></tr>
+      <tr><td><b>P2</b></td><td>mandatory-tags</td><td>Terraform Policy (HCL)</td><td><span class="b p-hard">mandatory</span></td><td>Requires AppCode, Environment, Tenant, CostCenter, OwnerEmail, DataClassification.</td><td>Set <code>cost_center = ""</code></td></tr>
+      <tr><td><b>P3</b></td><td>size-by-environment</td><td>Terraform Policy (HCL)</td><td><span class="b p-soft">mandatory_overridable</span></td><td>Size L (<code>m6i.2xlarge</code>) allowed only when <code>environment == "prod"</code>.</td><td>Set <code>environment = "dev", size = "L"</code></td></tr>
+      <tr><td><b>P4</b></td><td>no-public-ingress</td><td>Sentinel</td><td><span class="b p-hard">hard-mandatory</span></td><td>Blocks 0.0.0.0/0 on ports 22/3389 and public IPs on confidential/restricted VMs.</td><td>Set <code>allow_public_ip = true</code> or <code>extra_ssh_cidrs = ["0.0.0.0/0"]</code></td></tr>
+      <tr><td><b>P5</b></td><td>encryption-at-rest</td><td>Terraform Policy (HCL)</td><td><span class="b p-adv">advisory</span></td><td>Encrypted EBS required; restricted workloads should specify CMK <code>kms_key_id</code>.</td><td>Set <code>data_classification = "restricted"</code> without CMK</td></tr>
+      <tr><td><b>P6</b></td><td>cost-guard</td><td>Sentinel</td><td><span class="b p-soft">soft-mandatory</span></td><td>Flags runs where estimated monthly delta exceeds $50/mo for FinOps override.</td><td>Use <code>size = "L"</code> (m6i.2xlarge)</td></tr>
+      <tr><td><b>P7</b></td><td>approved-modules-only</td><td>Sentinel (tfconfig/v2)</td><td><span class="b p-adv">advisory</span></td><td>Flags raw <code>aws_instance</code> blocks in root configs instead of registry modules.</td><td>Add raw <code>aws_instance</code> in root</td></tr>
+      <tr><td><b>P8</b></td><td>opa-ebs-encryption</td><td>OPA (Rego reference)</td><td><span class="b p-adv">reference</span></td><td>Demonstrates Rego CIS encryption parity in <code>policies/opa/</code>.</td><td>Upload to OPA policy set</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="cleanup">
+  <h2>6. Clean Teardown</h2>
+  <p>Always destroy workspace workloads (CLI + VCS + Stacks) <b>before</b> destroying <code>bootstrap/</code> so AWS instances/VPCs are never orphaned.</p>
+  <div class="cmd-wrap"><pre>./scripts/06-cleanup.sh</pre><button class="copy-btn">Copy</button></div>
+</section>
+</main>
+
+<script>
+const WS = [
+  {act:'0', name:'indus-act0-cli-primer', flow:'CLI', proj:'indus-sandbox-selfservice', auth:'Doormat VarSet', path:'workspaces/00-cli-primer', note:'15-line HCL primer: init, plan, apply, remote state & locking'},
+  {act:'1', name:'bootstrap/', flow:'CLI', proj:'All 4 Projects', auth:'Local AWS + TFE_TOKEN', path:'bootstrap/', note:'Projects, Teams, RBAC, Policy Overrides, Variable Sets, Agent Pool'},
+  {act:'2,5,6,7', name:'indus-noc-airtel-prod', flow:'VCS', proj:'indus-noc-apps', auth:'Doormat VarSet', path:'workspaces/02-noc-app-vcs', note:'PR speculative plans, Golden VM module, P1–P7 guardrails, Drift, check{}'},
+  {act:'3', name:'indus-aws-oidc-keyless', flow:'CLI', proj:'indus-platform-core', auth:'OIDC Dynamic Creds', path:'workspaces/05-oidc-keyless-cli', note:'Split Plan (ReadOnly) & Apply (India-only) IAM roles, zero static keys'},
+  {act:'4', name:'indus-hybrid-agent-dc', flow:'Agent', proj:'indus-platform-core', auth:'VarSet + Agent Pool', path:'workspaces/04-hybrid-agent-vcs', note:'VCS-driven workspace running inside local/DC hashicorp/tfc-agent'},
+  {act:'6', name:'indus-vi-energy-dev-ephemeral', flow:'CLI', proj:'indus-energy-analytics', auth:'Doormat VarSet', path:'workspaces/03-ephemeral-sandbox-cli', note:'72h inactivity auto-destroy + cost estimation'},
+  {act:'7', name:'indus-network-baseline', flow:'VCS', proj:'indus-platform-core', auth:'Doormat VarSet', path:'workspaces/01-network-baseline-vcs', note:'Shared VPC exports via tfe_outputs + Run Trigger to noc-app'},
+  {act:'8', name:'Stack: noc-app', flow:'Stack', proj:'indus-noc-apps', auth:'Stacks OIDC', path:'stacks/noc-app', note:'1 blueprint -> ap-south-1 (Mumbai) + ap-southeast-1 (Singapore DR)'}
+];
+
+const ACTS = [
+  {n:0, title:'Why Change & Terraform in 15 Minutes (CLI → VCS)', tags:['CLI-Driven','VCS-Driven','All Personas'],
+   steps:[
+     'Frame the ~40/month request bottleneck across fragmented teams with zero prior Terraform experience.',
+     'Open <code>workspaces/00-cli-primer/main.tf</code> and explain Provider, Plan, Apply, State.',
+     'Run CLI-driven remote execution and open HCP-TF UI to show remote logs, state versions, and locking.'
+   ],
+   cmd:'cd workspaces/00-cli-primer\nterraform init\nterraform plan\nterraform apply -auto-approve',
+   aha:'The plan is a live preview anyone can inspect before anything changes.'},
+  {n:1, title:'Front Door: Projects, Teams, RBAC & Governance as Code', tags:['Platform CoE','Security'],
+   steps:[
+     'Show the 4 Projects in HCP-TF: <code>indus-platform-core</code>, <code>indus-noc-apps</code>, <code>indus-energy-analytics</code>, <code>indus-sandbox-selfservice</code>.',
+     'Show <code>indus-noc-app-team</code> scoped only to NOC & Sandbox, and <code>indus-secops-approvers</code> with delegated policy override rights.',
+     'Show <code>bootstrap/main.tf</code> managing the entire HCP-TF org as code, plus Entra ID SAML SSO & SCIM talk track.'
+   ],
+   cmd:'',
+   aha:'Competing telco tenant projects stay isolated, and access follows Entra ID groups.'},
+  {n:2, title:'Golden Path: Private Registry & Module Lifecycle', tags:['VCS-Driven','Platform CoE','App Teams'],
+   steps:[
+     'Run offline <code>terraform test</code> (mock_provider) on <code>modules/terraform-aws-indus-vm</code>.',
+     'Publish <code>simishu07/terraform-aws-indus-vm</code> to Private Registry with Test-Integrated Publishing enabled.',
+     'Show <code>v1.0.0</code> deprecation and Premium revocation, plus Explorer showing module usage across workspaces.'
+   ],
+   cmd:'cd modules/terraform-aws-indus-vm\nterraform init -backend=false && terraform test',
+   aha:'Platform CoE fixes a baseline once; every team inherits it with a version bump.'},
+  {n:3, title:'No Keys: Variable Sets & OIDC Dynamic Credentials', tags:['CLI-Driven','Security'],
+   steps:[
+     'Show centralized <code>Doormat-AWS-Credentials</code> Variable Set vs zero-secret OIDC.',
+     'Inspect <code>indus-aws-oidc-keyless</code> variables: <code>TFC_AWS_PROVIDER_AUTH</code>, separate Plan (ReadOnly) and Apply IAM roles.',
+     'To prove pure keyless OIDC live: temporarily uncheck Global on <code>Doormat-AWS-Credentials</code> (scope to the other 3 projects), then apply <code>05-oidc-keyless-cli</code>.'
+   ],
+   cmd:'cd workspaces/05-oidc-keyless-cli\nterraform init && terraform apply -auto-approve',
+   aha:'A copied Terraform config is useless outside its org, project, workspace, and run phase.'},
+  {n:4, title:'Hybrid: Self-Hosted Agents for On-Prem VMware, RHOCP & OCI', tags:['VCS-Driven','Agent','VMware/RHOCP/OCI'],
+   steps:[
+     'Show <b>Settings → Agents → indus-dc-agents</b> with <code>indus-dc-gurugram-01</code> connected via outbound HTTPS 443 only.',
+     'Run <code>indus-hybrid-agent-dc</code> and watch local container logs stream live into HCP-TF.'
+   ],
+   cmd:'cd agents && docker compose logs -f tfc-agent',
+   aha:'Terraform reaches private data centers, OCI, VMware, and OpenShift with zero inbound firewall ports.'},
+  {n:5, title:'Guardrails: tfpolicy, Sentinel, Cost Estimation & Overrides', tags:['VCS-Driven PR','Security','FinOps'],
+   steps:[
+     'Open <code>workspaces/02-noc-app-vcs/scenarios/policy-violations.tfvars</code> (Request R7: <code>us-east-1</code>, missing <code>cost_center</code>, <code>size=L</code> in <code>dev</code>, public IP + 0.0.0.0/0 SSH).',
+     'Trigger a speculative PR or run with R7 values: show Cost Estimation + P1, P2, P4 hard-blocking before apply.',
+     'Fix hard-mandatory items, leave <code>size=L</code> in <code>dev</code>, and demonstrate delegated Soft-Mandatory Override by <code>indus-secops-approvers</code>.'
+   ],
+   cmd:'# Inspect R7 failing inputs:\ncat workspaces/02-noc-app-vcs/scenarios/policy-violations.tfvars',
+   aha:'Compliance and budget thresholds are enforced on the plan before a single rupee is spent.'},
+  {n:6, title:'Self-Service: No-Code Provisioning & Ephemeral Workspaces', tags:['CLI-Driven','No-Code','FinOps'],
+   steps:[
+     'In Private Registry, enable No-Code on <code>indus-vm</code> and provision an instance using dropdowns only (zero HCL).',
+     'Apply <code>03-ephemeral-sandbox-cli</code> and inspect <b>Settings → Destruction and Deletion</b> showing the 72h inactivity Auto-Destroy timer.'
+   ],
+   cmd:'cd workspaces/03-ephemeral-sandbox-cli\nterraform init && terraform apply -auto-approve',
+   aha:'40 requests/month become safe form submissions, and dev sandboxes clean themselves up.'},
+  {n:7, title:'Day 2: Drift Detection, Continuous Validation, State Sharing & Import', tags:['VCS-Driven','Ops / SRE'],
+   steps:[
+     'Show <code>indus-network-baseline</code> sharing <code>vpc_id</code>/<code>subnet_id</code> via <code>tfe_outputs</code> + Run Trigger.',
+     'Inject out-of-band AWS drift (port 22 + rogue tag) and trigger an on-demand Health Assessment, then reconcile.',
+     'Show Continuous Validation <code>check{}</code> blocks and create an unmanaged SG to demonstrate Search & Import.'
+   ],
+   cmd:'./scripts/03-simulate-drift.sh <SECURITY_GROUP_ID>\n./scripts/04-create-unmanaged-for-import.sh',
+   aha:'Manual console edits are caught automatically and legacy resources import cleanly into code.'},
+  {n:8, title:'Scale & Governance: Terraform Stacks, Audit Trail & Usage Insights', tags:['Stacks','Leadership','Security'],
+   steps:[
+     'Create/open Stack <code>noc-app</code> (<code>stacks/noc-app</code>) deploying Mumbai Prod + Singapore DR concurrently via OIDC.',
+     'Run the Audit Trail poller script to show SIEM export beyond the 14-day retention window, then view Usage Insights by Tenant/CostCenter.'
+   ],
+   cmd:'./scripts/05-poll-audit-trail.py',
+   aha:'Leadership gets unified multi-region orchestration, chargeback visibility, and SIEM-ready auditability.'}
+];
+
+const SETUP = [
+  'Run ./scripts/01-verify-prereqs.sh and confirm Doormat-AWS-Credentials is NOT expired',
+  'Push code + module tags via PUBLISH_REGISTRY_MODULE=true ./scripts/02-publish-github.sh',
+  'Apply bootstrap/ to create 4 projects, teams, 6 workspaces, policy sets, agent pool, and OIDC roles',
+  'Start local tfc-agent container in agents/ and confirm Idle status in HCP-TF UI',
+  'Pre-apply 01-network-baseline-vcs and 02-noc-app-vcs so Day-2 Drift is ready'
+];
+
+const KEY = 'indus_tf_demo_checks_v1';
+const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+function saveChecks(){ localStorage.setItem(KEY, JSON.stringify(saved)); updateProg(); }
+function updateProg(){
+  const all = document.querySelectorAll('.chk input').length;
+  const done = document.querySelectorAll('.chk input:checked').length;
+  document.getElementById('progLabel').textContent = `Rehearsal: ${done}/${all} checked`;
+}
+
+document.getElementById('setupList').innerHTML = SETUP.map((s,i)=>
+  `<label class="chk"><input type="checkbox" data-k="s${i}" ${saved['s'+i]?'checked':''}><span>${s}</span></label>`
+).join('');
+
+let curFilter = 'all';
+function renderWS(){
+  const q = document.getElementById('wsSearch').value.toLowerCase();
+  const rows = WS.filter(w => (curFilter==='all' || w.flow===curFilter) && (!q || JSON.stringify(w).toLowerCase().includes(q)));
+  const cls = f => f==='CLI'?'f-cli':f==='VCS'?'f-vcs':f==='Agent'?'f-agt':'f-stk';
+  document.querySelector('#wsTable tbody').innerHTML = rows.map(w =>
+    `<tr><td><b>${w.act}</b></td><td><code>${w.name}</code><br><span style="font-size:11px;color:#57606a">${w.path}</span></td><td><span class="b ${cls(w.flow)}">${w.flow}</span></td><td>${w.proj}</td><td>${w.auth}</td><td>${w.note}</td></tr>`
+  ).join('');
+}
+renderWS();
+
+document.querySelectorAll('#matrix .tog').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#matrix .tog').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); curFilter = b.dataset.f; renderWS();
+}));
+document.getElementById('wsSearch').addEventListener('input', renderWS);
+
+document.getElementById('actsContainer').innerHTML = ACTS.map(a => `
+  <div class="act ${a.n===0?'open':''}" data-n="${a.n}">
+    <div class="act-h">
+      <div class="act-n">${a.n}</div>
+      <div class="act-t"><b>${a.title}</b>
+        <div class="act-meta">${a.tags.map(t=>`<span class="b ${t.includes('CLI')?'f-cli':t.includes('VCS')?'f-vcs':t.includes('Agent')?'f-agt':t.includes('Stack')?'f-stk':''}" style="${!t.match(/CLI|VCS|Agent|Stack/)?'background:#eef1f4;color:#424a53':''}">${t}</span>`).join('')}</div>
+      </div>
+      <label class="chk" onclick="event.stopPropagation()"><input type="checkbox" data-k="a${a.n}" ${saved['a'+a.n]?'checked':''}> Done</label>
+    </div>
+    <div class="act-b">
+      <ol>${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+      ${a.cmd ? `<div class="cmd-wrap"><pre>${a.cmd}</pre><button class="copy-btn">Copy</button></div>` : ''}
+      <div class="aha"><b>Aha moment:</b> ${a.aha}</div>
+    </div>
+  </div>
+`).join('');
+
+document.addEventListener('click', e => {
+  if(e.target.closest('.act-h') && !e.target.closest('input')){
+    e.target.closest('.act').classList.toggle('open');
+  }
+  if(e.target.id === 'expandAllActs'){
+    const acts = document.querySelectorAll('.act');
+    const anyClosed = [...acts].some(a=>!a.classList.contains('open'));
+    acts.forEach(a=>a.classList.toggle('open', anyClosed));
+    e.target.textContent = anyClosed ? 'Collapse All Acts' : 'Expand All Acts';
+  }
+  if(e.target.classList.contains('copy-btn')){
+    const txt = e.target.previousElementSibling.textContent;
+    navigator.clipboard.writeText(txt);
+    e.target.textContent = 'Copied!';
+    setTimeout(()=>e.target.textContent='Copy', 1400);
+  }
+});
+document.addEventListener('change', e => {
+  if(e.target.matches('.chk input')){
+    saved[e.target.dataset.k] = e.target.checked;
+    saveChecks();
+  }
+});
+updateProg();
+</script>
+</body>
+</html>

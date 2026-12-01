@@ -1,0 +1,53 @@
+# P4: No Public Ingress (SSH/RDP 0.0.0.0/0) & No Public IP on Confidential/Restricted Workloads
+import "tfplan/v2" as tfplan
+
+restricted_ports = [22, 3389]
+
+# 1. Block standalone aws_vpc_security_group_ingress_rule opening 22 or 3389 to 0.0.0.0/0
+sg_rules = filter tfplan.resource_changes as _, rc {
+  rc.type is "aws_vpc_security_group_ingress_rule" and
+  (rc.change.actions contains "create" or rc.change.actions contains "update")
+}
+
+bad_sg_rules = filter sg_rules as _, rule {
+  rule.change.after.cidr_ipv4 is "0.0.0.0/0" and
+  (rule.change.after.from_port in restricted_ports or rule.change.after.to_port in restricted_ports)
+}
+
+# 2. Block legacy inline aws_security_group ingress rules opening 22 or 3389 to 0.0.0.0/0
+legacy_sgs = filter tfplan.resource_changes as _, rc {
+  rc.type is "aws_security_group" and
+  (rc.change.actions contains "create" or rc.change.actions contains "update")
+}
+
+bad_legacy_sgs = filter legacy_sgs as _, sg {
+  any sg.change.after.ingress as ing {
+    "0.0.0.0/0" in (ing.cidr_blocks else []) and
+    (ing.from_port in restricted_ports or ing.to_port in restricted_ports)
+  }
+}
+
+# 3. Block public IP on EC2 instances classified confidential or restricted
+instances = filter tfplan.resource_changes as _, rc {
+  rc.type is "aws_instance" and
+  (rc.change.actions contains "create" or rc.change.actions contains "update")
+}
+
+bad_public_instances = filter instances as _, inst {
+  (inst.change.after.associate_public_ip_address else false) is true and
+  (inst.change.after.tags["DataClassification"] else "") in ["confidential", "restricted"]
+}
+
+if length(bad_sg_rules) > 0 or length(bad_legacy_sgs) > 0 {
+  print("[P4 VIOLATION] Open SSH/RDP (0.0.0.0/0 on port 22/3389) is prohibited by IndusTowers SecOps.")
+}
+
+if length(bad_public_instances) > 0 {
+  print("[P4 VIOLATION] Public IP assignment is prohibited for confidential/restricted telco workloads.")
+}
+
+main = rule {
+  length(bad_sg_rules) is 0 and
+  length(bad_legacy_sgs) is 0 and
+  length(bad_public_instances) is 0
+}

@@ -1,0 +1,3 @@
+region        = "ap-south-1"
+tower_site_id = "DEL-IN-8821"
+owner_email   = "platform-coe@industowers-demo.example"

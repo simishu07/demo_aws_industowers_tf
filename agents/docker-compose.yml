@@ -1,0 +1,10 @@
+services:
+  tfc-agent:
+    image: hashicorp/tfc-agent:latest
+    container_name: indus-dc-tfc-agent
+    restart: unless-stopped
+    environment:
+      TFC_AGENT_TOKEN: "${TFC_AGENT_TOKEN}"
+      TFC_AGENT_NAME: "indus-dc-gurugram-01"
+      TFC_AGENT_LOG_LEVEL: "info"
+    # Outbound HTTPS 443 only — zero inbound ports exposed

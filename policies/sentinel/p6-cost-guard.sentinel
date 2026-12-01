@@ -1,0 +1,20 @@
+# P6: FinOps Monthly Cost Guard (Soft-Mandatory)
+# Triggers delegated override when planned monthly delta exceeds $50/month.
+import "tfrun"
+import "decimal"
+
+monthly_limit = decimal.new(50)
+
+cost_check = func() {
+  if (tfrun.cost_estimate else null) is null {
+    print("[P6] Cost estimation unavailable for this run; skipping threshold check.")
+    return true
+  }
+  delta = decimal.new(tfrun.cost_estimate.delta_monthly_cost)
+  print("[P6] Planned monthly cost delta: $" + string(delta) + " (threshold: $" + string(monthly_limit) + ")")
+  return delta.lte(monthly_limit)
+}
+
+main = rule {
+  cost_check()
+}

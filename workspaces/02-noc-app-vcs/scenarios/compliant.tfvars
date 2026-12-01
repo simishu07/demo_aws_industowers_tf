@@ -1,0 +1,11 @@
+app_code            = "airtel-noc"
+environment         = "prod"
+size                = "S"
+region              = "ap-south-1"
+tenant              = "airtel"
+cost_center         = "CC-AIRTEL-NOC-01"
+owner_email         = "noc-ops@industowers-demo.example"
+data_classification = "confidential"
+tower_site_id       = "DEL-IN-8821"
+allow_public_ip     = false
+extra_ssh_cidrs     = []

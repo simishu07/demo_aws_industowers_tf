@@ -1,0 +1,15 @@
+# P7: Approved Modules Only (Advisory by default; switch to hard-mandatory in sentinel.hcl to enforce)
+# Inspects Terraform configuration to verify app workspaces consume approved modules rather than raw aws_instance blocks.
+import "tfconfig/v2" as tfconfig
+
+root_instances = filter tfconfig.resources as _, r {
+  r.module_address is "" and r.type is "aws_instance"
+}
+
+if length(root_instances) > 0 {
+  print("[P7] Direct aws_instance declaration found in root module. IndusTowers standards require consuming the golden module from the Private Registry.")
+}
+
+main = rule {
+  length(root_instances) is 0
+}
